@@ -6,7 +6,7 @@
 // Variables in Gmsh are declared with a name and value using '='.
 // You can reuse them later by their name.
 L  = 1.0; // domain length
-ms = 1.0/10.0; // characteristic mesh size
+ms = 1.0/50.0; // characteristic mesh size
 
 //---------------------------------------------------------------
 // Define corner points of the square.
@@ -55,7 +55,7 @@ Physical Curve("Neuman")   = {4};
 // Mesh options
 //---------------------------------------------------------------
 Mesh.ElementOrder = 1; // 1 = linear elements; 2 = quadratic
-Mesh.Algorithm = 6;     // mesh generation algorithm (6 = Delaunay)
+Mesh.Algorithm = 8;     // mesh generation algorithm (6 = Delaunay)
 Mesh.CharacteristicLengthMax = ms; // uniform mesh sizing
 Mesh.CharacteristicLengthMin = ms;
 Mesh.Optimize = 1; // run optimization to improve element quality
