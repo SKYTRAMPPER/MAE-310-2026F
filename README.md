@@ -21,7 +21,8 @@ Calculus and Linear algebra.
 - [Assignment 2](hw/Homework-2.pdf)   Due: 2026/11/02
 - [Assignment 3](hw/Homework-3.pdf)   Due: 2026/11/23
 - [Assignment 4](hw/Homework-4.pdf)   Due: 2026/12/07
-- [Final project](Final-Project-2025.pdf) Due: TBA
+- [Assignment 5](hw/Homework-5.pdf)   Due: 2026/12/21
+- [Final project](hw/MAE310_Final_Project_2026.pdf) Due: 2027/01/07
 
 ### References
 - The Finite Element Method: linear static and dynamic finite element analysis, T.J.R. Hughes, Dover 2000. [JD](https://item.jd.com/1130427437.html)
