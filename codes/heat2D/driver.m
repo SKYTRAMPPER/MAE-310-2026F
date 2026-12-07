@@ -10,7 +10,7 @@ g_data  = @(x,y) exact(x,y);
 h_data = @(x,y) -1.0 * kappa * exact_x(x,y);
 f = @(x,y) 2*sin(x)*sin(y);
 
-mesh = read_gmsh_mesh('../../gmsh-files/square.m');
+mesh = read_gmsh_mesh('D:\SKYPRO\大三上文件\MAE-310-2026F\project\MAE-310-2026F\gmsh-files\square.m');
 
 IEN = mesh.tri;
 x_coor = mesh.coords(:,1);
