@@ -23,7 +23,7 @@ n_np = size(x_coor,1);
 dir_nodes = unique(mesh.edge_dirichlet)';
 free_nodes = setdiff(1:n_np, dir_nodes);
 
-n_eq = size(free_nodes,1);
+n_eq = length(free_nodes);
 
 % quadrature rule
 n_int = 3;
@@ -122,7 +122,7 @@ for ee = 1 : n_el_h
         detJ = sqrt(dx_ds * dx_ds + dy_ds * dy_ds);
 
         for aa = 1 : n_en_h
-            PP = LM(ee,aa);
+            PP = ID(IEN_h(ee,aa));
             if PP > 0
                 F(PP) = F(PP) + ww(ll) * detJ *...
                     PolyShape(1, aa, ss(ll), 0) * h_data(x_l, y_l);

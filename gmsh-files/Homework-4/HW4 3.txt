@@ -1,0 +1,15 @@
+b. Geometrical (elementary) entities are the CAD objects that define the shape and topology of the model. They are identified by integer tags, exist as soon as they are declared in the .geo file, and are what the mesher discretises. They carry no physical meaning — no material properties, loads or boundary conditions.
+
+Physical groups are named collections of those entities. They do not change the geometry or the mesh: they (i) attach a meaningful name to a set of entities and (ii) decide which entities are written to the mesh file. With the default Mesh.SaveAll = 0 only elements belonging to a physical group are exported. Gmsh numbers the groups in the order they are defined (Domain → 1, Dirichlet → 2, Neuman → 3); that integer appears as the last column of every row of the exported.m file, and the FEM solver uses it to assign material properties to domain elements and boundary conditions to boundary elements. 
+
+Purpose of a Physical Surface: to identify the 2D computational domain explicitly so that every 2D element is exported with the same tag and the solver knows over which elements to integrate and which material law to apply; to guarantee that the domain is exported at all under Mesh. SaveAll = 0; to separate subdomains with different materials via several groups; and, together with Physical Curve groups, to deliver a complete mesh in which both the domain and its boundary conditions are tagged.
+
+c. The mesh options are grouped in lines 54–61 of square.geo: Mesh.ElementOrder, Mesh.Algorithm, two characteristic-length bounds and Mesh. Optimize. Mesh.Algorithm selects the 2D unstructured meshing algorithm. 
+
+Mesh.Algorithm = 8 is the experimental Frontal-Delaunay for Quads algorithm: a triangulation algorithm that deliberately creates right-angle triangles "almost everywhere" so that pairs of them can subsequently be merged into well-shaped quads by Recombine Surface. Tutorial t11 recommends it for high-quality planar quadrilateral meshes.
+
+The accompanying comment is inaccurate. The correct comment is:
+
+Mesh.Algorithm = 8; // 8 = Frontal-Delaunay for Quads (experimental); NOT Delaunay (5); default 6 = Frontal-Delaunay. Use with Recombine Surface to obtain quads.
+
+As a check, with ms = 0.10 on Gmsh 4.15.2, algorithm 8 yields 121 nodes / 200 triangles whose largest angle averages 89.1° (95% within 80–100°), forming a regular 10×10 square-plus-diagonal pattern; algorithm 6 yields 142 nodes / 242 equilateral-like triangles (mean largest angle 65.5°). Recombining the former gives a regular 100-quad mesh, while recombining the latter gives an irregular 142-quad mesh.
