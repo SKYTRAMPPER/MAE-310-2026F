@@ -2,15 +2,15 @@ clear all; clc;
 
 kappa = 1.0; % material parameter
 
-exact   = @(x,y) sin(4*pi*x)*sin(y);
-exact_x = @(x,y) 4*pi*cos(4*pi*x)*sin(y);
-exact_y = @(x,y) sin(4*pi*x)*cos(y);
+exact   = @(x,y) sin(4*pi*x)*cos(2*y);
+exact_x = @(x,y) 4*pi*cos(4*pi*x)*cos(2*y);
+exact_y = @(x,y) -2*sin(4*pi*x)*sin(2*y);
 
 g_data  = @(x,y) exact(x,y);
 h_data = @(x,y) -exact_x(x,y);
-f = @(x,y) (16*pi*pi+1)*sin(4*pi*x)*sin(y);
+f = @(x,y) (16*pi*pi+4)*sin(4*pi*x)*cos(2*y);
 
-mesh = read_gmsh_mesh('../../gmsh-files/square_50.m');
+mesh = read_gmsh_mesh('../../gmsh-files/square_100.m');
 
 IEN = mesh.tri;
 x_coor = mesh.coords(:,1);
