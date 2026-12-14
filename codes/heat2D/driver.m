@@ -1,11 +1,4 @@
-function [err_L2,err_H1,err_H1_semi,uh] = driver(mesh,show_plot)
-% Solve the 2D heat equation and report the error norms.
-% driver() uses the original Gmsh mesh and visualizes the solution.
-% driver(mesh,false) is used for an automated convergence study.
-
-if nargin < 2
-    show_plot = true;
-end
+clear all; clc;
 
 kappa = 1.0; % material parameter
 
@@ -17,10 +10,7 @@ g_data  = @(x,y) exact(x,y);
 h_data = @(x,y) -exact_x(x,y);
 f = @(x,y) (16*pi*pi+1)*sin(4*pi*x)*sin(y);
 
-if nargin < 1 || isempty(mesh)
-    code_dir = fileparts(mfilename('fullpath'));
-    mesh = read_gmsh_mesh(fullfile(code_dir,'..','..','gmsh-files','square.m'));
-end
+mesh = read_gmsh_mesh('../../gmsh-files/square.m');
 
 IEN = mesh.tri;
 x_coor = mesh.coords(:,1);
@@ -143,30 +133,26 @@ end
 
 sol = K \ F;
 
-uh = zeros(n_np,1);
+disp = zeros(n_np,1);
 for ii = 1 : n_np
     index = ID(ii);
     if index > 0
-        uh(ii) = sol(index);
+        disp(ii) = sol(index);
     else
-        uh(ii) = g_data(x_coor(ii), y_coor(ii));
+        disp(ii) = g_data(x_coor(ii), y_coor(ii));
     end
 end
 
-% Compute the errors with the separately tested evaluator.
-[err_L2,err_H1,err_H1_semi] = compute_error( ...
-    IEN,x_coor,y_coor,uh,exact,exact_x,exact_y);
+% error evaluation
+[err_L2, err_H1, err_H1_semi] = compute_error( ...
+    IEN, x_coor, y_coor, disp, exact, exact_x, exact_y);
 
-if show_plot || nargout == 0
-    fprintf('L2 error           = %.8e\n',err_L2);
-    fprintf('H1 error           = %.8e\n',err_H1);
-    fprintf('H1 seminorm error  = %.8e\n',err_H1_semi);
-end
+fprintf('L2 error          = %.8e\n', err_L2);
+fprintf('H1 error          = %.8e\n', err_H1);
+fprintf('H1 seminorm error = %.8e\n', err_H1_semi);
 
 % visualization
-if show_plot
-    trisurf(IEN, x_coor, y_coor, uh);
-end
-end
+trisurf(IEN, x_coor, y_coor, disp);
+
 
 % EOF
