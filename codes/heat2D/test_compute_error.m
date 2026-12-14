@@ -12,8 +12,7 @@ IEN = [1 2 3; 1 3 4];
 
 % Test 1: constant error e = 2 on a domain of area 1.
 % L2 = 2, H1 = 2, H1 seminorm = 0.
-[L2,H1,H1_semi] = compute_error(IEN,x,y,ones(4,1), ...
-    @(x,y) 3.0,zero,zero);
+[L2,H1,H1_semi] = compute_error(IEN,x,y,ones(4,1), @(x,y) 3.0, zero, zero);
 check_error('Constant error',[L2 H1 H1_semi],[2 2 0],tol);
 
 % Skew triangle of area 5/2; a nontrivial geometry mapping.
@@ -49,7 +48,7 @@ check_error('Quadratic interpolation error',[L2 H1 H1_semi], ...
 fprintf('All error evaluator tests passed.\n');
 end
 
-function check_error(name,actual,expected,tol)
+function check_error(name, actual, expected, tol)
 assert(all(isfinite(actual)) && all(abs(actual-expected) <= tol), ...
     '%s: expected [%g %g %g], obtained [%g %g %g].', ...
     name,expected(1),expected(2),expected(3), ...

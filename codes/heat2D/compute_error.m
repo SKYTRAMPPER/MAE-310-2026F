@@ -57,3 +57,5 @@ err_L2 = sqrt(L2_sq);
 err_H1_semi = sqrt(H1_semi_sq);
 err_H1 = sqrt(L2_sq + H1_semi_sq);
 end
+
+% EOF

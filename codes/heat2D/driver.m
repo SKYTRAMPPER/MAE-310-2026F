@@ -153,6 +153,9 @@ fprintf('H1 seminorm error = %.8e\n', err_H1_semi);
 
 % visualization
 trisurf(IEN, x_coor, y_coor, disp);
-
+shading interp;
+colormap jet;
+axis equal;
+view(2);
 
 % EOF
