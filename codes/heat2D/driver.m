@@ -2,15 +2,22 @@ clear all; clc;
 
 kappa = 1.0; % material parameter
 
-exact   = @(x,y) sin(x)*sin(y);
-exact_x = @(x,y) cos(x)*sin(y);
-exact_y = @(x,y) sin(x)*cos(y);
-g_data  = @(x,y) exact(x,y);
+exact   = @(x,y) sin(4*pi*x)*sin(y);
+exact_x = @(x,y) 4*pi*cos(4*pi*x)*sin(y);
+exact_y = @(x,y) sin(4*pi*x)*cos(y);
 
+g_data  = @(x,y) exact(x,y);
+h_data = @(x,y) -exact_x(x,y);
+f = @(x,y) (16*pi*pi+1)*sin(4*pi*x)*sin(y);
+
+<<<<<<< HEAD
 h_data = @(x,y) -1.0 * kappa * exact_x(x,y);
 f = @(x,y) 2*sin(x)*sin(y);
 
 mesh = read_gmsh_mesh('D:\SKYPRO\大三上文件\MAE-310-2026F\project\MAE-310-2026F\gmsh-files\square.m');
+=======
+mesh = read_gmsh_mesh('../../gmsh-files/square_50.m');
+>>>>>>> 841474c62649f7e5bd686f9e24fc4bb743460298
 
 IEN = mesh.tri;
 x_coor = mesh.coords(:,1);
@@ -143,8 +150,19 @@ for ii = 1 : n_np
     end
 end
 
+% error evaluation
+[err_L2, err_H1, err_H1_semi] = compute_error( ...
+    IEN, x_coor, y_coor, disp, exact, exact_x, exact_y);
+
+fprintf('L2 error          = %.8e\n', err_L2);
+fprintf('H1 error          = %.8e\n', err_H1);
+fprintf('H1 seminorm error = %.8e\n', err_H1_semi);
+
 % visualization
 trisurf(IEN, x_coor, y_coor, disp);
-
+shading interp;
+colormap jet;
+axis equal;
+view(2);
 
 % EOF
