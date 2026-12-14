@@ -143,6 +143,14 @@ for ii = 1 : n_np
     end
 end
 
+% error evaluation
+[err_L2, err_H1, err_H1_semi] = compute_error( ...
+    IEN, x_coor, y_coor, disp, exact, exact_x, exact_y);
+
+fprintf('L2 error          = %.8e\n', err_L2);
+fprintf('H1 error          = %.8e\n', err_H1);
+fprintf('H1 seminorm error = %.8e\n', err_H1_semi);
+
 % visualization
 trisurf(IEN, x_coor, y_coor, disp);
 
