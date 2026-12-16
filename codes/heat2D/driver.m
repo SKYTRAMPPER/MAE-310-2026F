@@ -1,5 +1,8 @@
 clear all; clc;
 
+% Timing excludes workspace clearing, printed output, and visualization.
+t_total = tic;
+
 kappa = 1.0; % material parameter
 
 exact   = @(x,y) sin(4*pi*x)*cos(2*y);
@@ -10,6 +13,7 @@ g_data  = @(x,y) exact(x,y);
 h_data = @(x,y) -exact_x(x,y);
 f = @(x,y) (16*pi*pi+4)*sin(4*pi*x)*cos(2*y);
 
+t_phase = tic;
 mesh = read_gmsh_mesh('../../gmsh-files/square_100.m');
 
 IEN = mesh.tri;
@@ -24,6 +28,9 @@ dir_nodes = unique(mesh.edge_dirichlet)';
 free_nodes = setdiff(1:n_np, dir_nodes);
 
 n_eq = length(free_nodes);
+timing.mesh = toc(t_phase);
+
+t_phase = tic;
 
 % quadrature rule
 n_int = 3;
@@ -99,6 +106,9 @@ for ee = 1 : n_el
 
 end
 
+timing.volume_assembly = toc(t_phase);
+
+t_phase = tic;
 IEN_h = mesh.edge_neumann;
 n_el_h = size(IEN_h, 1);
 n_en_h = size(IEN_h, 2);
@@ -131,7 +141,13 @@ for ee = 1 : n_el_h
     end
 end
 
+timing.boundary_assembly = toc(t_phase);
+
+t_phase = tic;
 sol = K \ F;
+timing.solve = toc(t_phase);
+
+t_phase = tic;
 
 disp = zeros(n_np,1);
 for ii = 1 : n_np
@@ -143,13 +159,32 @@ for ii = 1 : n_np
     end
 end
 
+timing.reconstruction = toc(t_phase);
+
 % error evaluation
+t_phase = tic;
 [err_L2, err_H1, err_H1_semi] = compute_error( ...
     IEN, x_coor, y_coor, disp, exact, exact_x, exact_y);
+timing.error = toc(t_phase);
+timing.total = toc(t_total);
+
+% Report K storage separately from factorization and temporary memory.
+k_info = whos('K');
+timing.matrix_bytes = k_info.bytes;
 
 fprintf('L2 error          = %.8e\n', err_L2);
 fprintf('H1 error          = %.8e\n', err_H1);
 fprintf('H1 seminorm error = %.8e\n', err_H1_semi);
+
+fprintf('\nTiming (seconds, excluding output and visualization)\n');
+fprintf('Mesh and equation setup = %.6f\n', timing.mesh);
+fprintf('Volume assembly         = %.6f\n', timing.volume_assembly);
+fprintf('Boundary assembly       = %.6f\n', timing.boundary_assembly);
+fprintf('Linear solve            = %.6f\n', timing.solve);
+fprintf('Solution reconstruction = %.6f\n', timing.reconstruction);
+fprintf('Error evaluation        = %.6f\n', timing.error);
+fprintf('Total                   = %.6f\n', timing.total);
+fprintf('K storage               = %.3f MiB\n', timing.matrix_bytes / 1024^2);
 
 % visualization
 trisurf(IEN, x_coor, y_coor, disp);
