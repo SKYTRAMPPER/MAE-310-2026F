@@ -33,7 +33,7 @@ ID = zeros(n_np, 1);
 ID(free_nodes) = 1 : n_eq;
 LM = ID(IEN);
 
-K = zeros(n_eq, n_eq);
+K = spalloc(n_eq, n_eq, n_el * n_en^2);
 F = zeros(n_eq, 1);
 
 for ee = 1 : n_el
