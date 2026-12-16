@@ -2,13 +2,13 @@ clear all; clc;
 
 kappa = 1.0; % material parameter
 
-exact   = @(x,y) sin(4*pi*x)*cos(2*y);
-exact_x = @(x,y) 4*pi*cos(4*pi*x)*cos(2*y);
-exact_y = @(x,y) -2*sin(4*pi*x)*sin(2*y);
+exact   = @(x,y) sin(4*pi*x).*cos(2*y);
+exact_x = @(x,y) 4*pi*cos(4*pi*x).*cos(2*y);
+exact_y = @(x,y) -2*sin(4*pi*x).*sin(2*y);
 
 g_data  = @(x,y) exact(x,y);
 h_data = @(x,y) -exact_x(x,y);
-f = @(x,y) (16*pi*pi+4)*sin(4*pi*x)*cos(2*y);
+f = @(x,y) (16*pi*pi+4)*sin(4*pi*x).*cos(2*y);
 
 mesh = read_gmsh_mesh('../../gmsh-files/square_100.m');
 
@@ -61,43 +61,39 @@ for ee = 1 : n_el
     k_ele = zeros(n_en, n_en);
     f_ele = zeros(n_en, 1);
 
-    for ll = 1 : n_int
-        x_l = 0.0; y_l = 0.0;
-        dx_dxi = 0.0; dx_deta = 0.0;
-        dy_dxi = 0.0; dy_deta = 0.0;
+    % Evaluate geometry and gradients at all quadrature points.
+    x_ele = x_ele(:);
+    y_ele = y_ele(:);
+    x_l = x_ele.' * N_tri;
+    y_l = y_ele.' * N_tri;
+    dx_dxi = x_ele.' * dN_tri_xi;
+    dx_deta = x_ele.' * dN_tri_eta;
+    dy_dxi = y_ele.' * dN_tri_xi;
+    dy_deta = y_ele.' * dN_tri_eta;
 
-        for aa = 1 : n_en
-            x_l = x_l + x_ele(aa) * N_tri(aa, ll);
-            y_l = y_l + y_ele(aa) * N_tri(aa, ll);
-            Na_xi = dN_tri_xi(aa, ll);
-            Na_eta = dN_tri_eta(aa, ll);
-            dx_dxi  = dx_dxi  + x_ele(aa) * Na_xi;
-            dx_deta = dx_deta + x_ele(aa) * Na_eta;
-            dy_dxi  = dy_dxi  + y_ele(aa) * Na_xi;
-            dy_deta = dy_deta + y_ele(aa) * Na_eta;
-        end
+    detJ = dx_dxi .* dy_deta - dx_deta .* dy_dxi;
+    bad_qp = find(detJ <= 0, 1);
+    if ~isempty(bad_qp)
+        error('wrong Jacobian at element %d, qp %d', ee, bad_qp);
+    end
 
-        detJ = dx_dxi * dy_deta - dx_deta * dy_dxi; % Jacobian
+    w_detJ = weight(:).' .* detJ;
+    f_l = f(x_l, y_l);
 
-        if detJ <= 0
-            error('wrong Jacobian at element %d, qp %d', ee, ll);
-        end
+    for aa = 1 : n_en
+        Na_x = (dN_tri_xi(aa,:) .* dy_deta ...
+            - dN_tri_eta(aa,:) .* dy_dxi) ./ detJ;
+        Na_y = (-dN_tri_xi(aa,:) .* dx_deta ...
+            + dN_tri_eta(aa,:) .* dx_dxi) ./ detJ;
+        f_ele(aa) = sum(w_detJ .* N_tri(aa,:) .* f_l);
 
-        for aa = 1 : n_en
-            Na = N_tri(aa, ll);
-            Na_xi = dN_tri_xi(aa, ll);
-            Na_eta = dN_tri_eta(aa, ll);
-            Na_x = (Na_xi * dy_deta - Na_eta * dy_dxi) / detJ;
-            Na_y = (-Na_xi * dx_deta + Na_eta * dx_dxi) / detJ;
-            f_ele(aa) = f_ele(aa) + weight(ll) * Na * f(x_l, y_l) * detJ;
-            for bb = 1 : n_en
-                Nb_xi = dN_tri_xi(bb, ll);
-                Nb_eta = dN_tri_eta(bb, ll);
-                Nb_x = (Nb_xi * dy_deta - Nb_eta * dy_dxi) / detJ;
-                Nb_y = (-Nb_xi * dx_deta + Nb_eta * dx_dxi) / detJ;
-                k_ele(aa, bb) = k_ele(aa, bb) + weight(ll) * detJ ...
-                    * kappa * (Na_x * Nb_x + Na_y * Nb_y); 
-            end
+        for bb = 1 : n_en
+            Nb_x = (dN_tri_xi(bb,:) .* dy_deta ...
+                - dN_tri_eta(bb,:) .* dy_dxi) ./ detJ;
+            Nb_y = (-dN_tri_xi(bb,:) .* dx_deta ...
+                + dN_tri_eta(bb,:) .* dx_dxi) ./ detJ;
+            k_ele(aa, bb) = sum(w_detJ .* kappa .* ...
+                (Na_x .* Nb_x + Na_y .* Nb_y));
         end
     end
 
@@ -146,25 +142,21 @@ for ee = 1 : n_el_h
     x_ele = x_coor(IEN_h(ee,:));
     y_ele = y_coor(IEN_h(ee,:));
 
-    for ll = 1 : n_int_h
-        x_l = 0.0; y_l = 0.0;
-        dx_ds = 0.0; dy_ds = 0.0;
-        for aa = 1 : n_en_h
-            x_l = x_l + x_ele(aa) * N_edge(aa, ll);
-            y_l = y_l + y_ele(aa) * N_edge(aa, ll);
-            dx_ds = dx_ds + x_ele(aa) * dN_edge(aa, ll);
-            dy_ds = dy_ds + y_ele(aa) * dN_edge(aa, ll);
+    % Evaluate the edge integral at all quadrature points.
+    x_ele = x_ele(:);
+    y_ele = y_ele(:);
+    x_l = x_ele.' * N_edge;
+    y_l = y_ele.' * N_edge;
+    dx_ds = x_ele.' * dN_edge;
+    dy_ds = y_ele.' * dN_edge;
+    detJ = sqrt(dx_ds.^2 + dy_ds.^2);
+    w_h = ww(:).' .* detJ .* h_data(x_l, y_l);
+
+    for aa = 1 : n_en_h
+        PP = ID(IEN_h(ee,aa));
+        if PP > 0
+            F(PP) = F(PP) + sum(w_h .* N_edge(aa,:));
         end
-
-        detJ = sqrt(dx_ds * dx_ds + dy_ds * dy_ds);
-
-        for aa = 1 : n_en_h
-            PP = ID(IEN_h(ee,aa));
-            if PP > 0
-                F(PP) = F(PP) + ww(ll) * detJ *...
-                    N_edge(aa, ll) * h_data(x_l, y_l);
-            end
-        end   
     end
 end
 
