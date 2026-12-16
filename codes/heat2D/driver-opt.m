@@ -29,6 +29,18 @@ n_eq = length(free_nodes);
 n_int = 3;
 [xi, eta, weight] = Gauss_tri(n_int);
 
+% Reference triangle basis functions and derivatives at quadrature points.
+N_tri = zeros(n_en, n_int);
+dN_tri_xi = zeros(n_en, n_int);
+dN_tri_eta = zeros(n_en, n_int);
+for ll = 1 : n_int
+    for aa = 1 : n_en
+        N_tri(aa, ll) = Tri(aa, xi(ll), eta(ll));
+        [dN_tri_xi(aa, ll), dN_tri_eta(aa, ll)] = ...
+            Tri_grad(aa, xi(ll), eta(ll));
+    end
+end
+
 ID = zeros(n_np, 1);
 ID(free_nodes) = 1 : n_eq;
 LM = ID(IEN);
@@ -55,9 +67,10 @@ for ee = 1 : n_el
         dy_dxi = 0.0; dy_deta = 0.0;
 
         for aa = 1 : n_en
-            x_l = x_l + x_ele(aa) * Tri(aa, xi(ll), eta(ll));
-            y_l = y_l + y_ele(aa) * Tri(aa, xi(ll), eta(ll));
-            [Na_xi, Na_eta] = Tri_grad(aa, xi(ll), eta(ll));
+            x_l = x_l + x_ele(aa) * N_tri(aa, ll);
+            y_l = y_l + y_ele(aa) * N_tri(aa, ll);
+            Na_xi = dN_tri_xi(aa, ll);
+            Na_eta = dN_tri_eta(aa, ll);
             dx_dxi  = dx_dxi  + x_ele(aa) * Na_xi;
             dx_deta = dx_deta + x_ele(aa) * Na_eta;
             dy_dxi  = dy_dxi  + y_ele(aa) * Na_xi;
@@ -71,13 +84,15 @@ for ee = 1 : n_el
         end
 
         for aa = 1 : n_en
-            Na = Tri(aa, xi(ll), eta(ll));
-            [Na_xi, Na_eta] = Tri_grad(aa, xi(ll), eta(ll));
+            Na = N_tri(aa, ll);
+            Na_xi = dN_tri_xi(aa, ll);
+            Na_eta = dN_tri_eta(aa, ll);
             Na_x = (Na_xi * dy_deta - Na_eta * dy_dxi) / detJ;
             Na_y = (-Na_xi * dx_deta + Na_eta * dx_dxi) / detJ;
             f_ele(aa) = f_ele(aa) + weight(ll) * Na * f(x_l, y_l) * detJ;
             for bb = 1 : n_en
-                [Nb_xi, Nb_eta] = Tri_grad(bb, xi(ll), eta(ll));
+                Nb_xi = dN_tri_xi(bb, ll);
+                Nb_eta = dN_tri_eta(bb, ll);
                 Nb_x = (Nb_xi * dy_deta - Nb_eta * dy_dxi) / detJ;
                 Nb_y = (-Nb_xi * dx_deta + Nb_eta * dx_dxi) / detJ;
                 k_ele(aa, bb) = k_ele(aa, bb) + weight(ll) * detJ ...
@@ -117,6 +132,16 @@ n_en_h = size(IEN_h, 2);
 n_int_h = 3;
 [ss, ww] = Gauss_1D(n_int_h, -1, 1);
 
+% Reference edge basis functions and derivatives at quadrature points.
+N_edge = zeros(n_en_h, n_int_h);
+dN_edge = zeros(n_en_h, n_int_h);
+for ll = 1 : n_int_h
+    for aa = 1 : n_en_h
+        N_edge(aa, ll) = PolyShape(1, aa, ss(ll), 0);
+        dN_edge(aa, ll) = PolyShape(1, aa, ss(ll), 1);
+    end
+end
+
 for ee = 1 : n_el_h
     x_ele = x_coor(IEN_h(ee,:));
     y_ele = y_coor(IEN_h(ee,:));
@@ -125,10 +150,10 @@ for ee = 1 : n_el_h
         x_l = 0.0; y_l = 0.0;
         dx_ds = 0.0; dy_ds = 0.0;
         for aa = 1 : n_en_h
-            x_l = x_l + x_ele(aa) * PolyShape(1, aa, ss(ll), 0);
-            y_l = y_l + y_ele(aa) * PolyShape(1, aa, ss(ll), 0);
-            dx_ds = dx_ds + x_ele(aa) * PolyShape(1, aa, ss(ll), 1);
-            dy_ds = dy_ds + y_ele(aa) * PolyShape(1, aa, ss(ll), 1);
+            x_l = x_l + x_ele(aa) * N_edge(aa, ll);
+            y_l = y_l + y_ele(aa) * N_edge(aa, ll);
+            dx_ds = dx_ds + x_ele(aa) * dN_edge(aa, ll);
+            dy_ds = dy_ds + y_ele(aa) * dN_edge(aa, ll);
         end
 
         detJ = sqrt(dx_ds * dx_ds + dy_ds * dy_ds);
@@ -137,7 +162,7 @@ for ee = 1 : n_el_h
             PP = ID(IEN_h(ee,aa));
             if PP > 0
                 F(PP) = F(PP) + ww(ll) * detJ *...
-                    PolyShape(1, aa, ss(ll), 0) * h_data(x_l, y_l);
+                    N_edge(aa, ll) * h_data(x_l, y_l);
             end
         end   
     end
