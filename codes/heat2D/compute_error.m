@@ -15,6 +15,17 @@ uh = uh(:);
 n_int = 37;
 [xi,eta,weight] = Gauss_tri(n_int);
 
+% Reference shape functions and derivatives at the quadrature points.
+N_ref = zeros(n_int,3);
+dN_ref = zeros(3,2,n_int);
+for ll = 1 : n_int
+    for aa = 1 : 3
+        N_ref(ll,aa) = Tri(aa,xi(ll),eta(ll));
+        [dN_ref(aa,1,ll),dN_ref(aa,2,ll)] = ...
+            Tri_grad(aa,xi(ll),eta(ll));
+    end
+end
+
 L2_sq = 0.0;
 H1_semi_sq = 0.0;
 
@@ -24,13 +35,8 @@ for ee = 1 : size(IEN,1)
     ue = uh(nodes);
 
     for ll = 1 : n_int
-        N = zeros(1,3);
-        dN = zeros(3,2);
-
-        for aa = 1 : 3
-            N(aa) = Tri(aa,xi(ll),eta(ll));
-            [dN(aa,1),dN(aa,2)] = Tri_grad(aa,xi(ll),eta(ll));
-        end
+        N = N_ref(ll,:);
+        dN = dN_ref(:,:,ll);
 
         % Physical quadrature point, Jacobian and physical gradients.
         xq = N * xy;
