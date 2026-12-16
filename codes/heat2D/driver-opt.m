@@ -33,7 +33,13 @@ ID = zeros(n_np, 1);
 ID(free_nodes) = 1 : n_eq;
 LM = ID(IEN);
 
-K = spalloc(n_eq, n_eq, n_el * n_en^2);
+% Store the row, column, and value of each free-DOF contribution.
+max_entries = n_el * n_en^2;
+I = zeros(max_entries, 1);
+J = zeros(max_entries, 1);
+V = zeros(max_entries, 1);
+counter = 0;
+
 F = zeros(n_eq, 1);
 
 for ee = 1 : n_el
@@ -87,7 +93,10 @@ for ee = 1 : n_el
             for bb = 1 : n_en
                 QQ = LM(ee, bb);
                 if QQ > 0
-                    K(PP, QQ) = K(PP, QQ) + k_ele(aa, bb);
+                    counter = counter + 1;
+                    I(counter) = PP;
+                    J(counter) = QQ;
+                    V(counter) = k_ele(aa, bb);
                 else
                     nodeQ = IEN(ee, bb);
                     F(PP) = F(PP) - k_ele(aa, bb) * ...
@@ -98,6 +107,9 @@ for ee = 1 : n_el
     end
 
 end
+
+% sparse sums contributions with the same row and column indices.
+K = sparse(I(1:counter), J(1:counter), V(1:counter), n_eq, n_eq);
 
 IEN_h = mesh.edge_neumann;
 n_el_h = size(IEN_h, 1);
