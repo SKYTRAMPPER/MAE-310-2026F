@@ -22,6 +22,7 @@ Calculus and Linear algebra.
 - [Assignment 3](hw/Homework-3.pdf)   Due: 2026/11/23
 - [Assignment 4](hw/Homework-4.pdf)   Due: 2026/12/07
 - [Assignment 5](hw/Homework-5.pdf)   Due: 2026/12/21
+- [Assignment 6](hw/Homework-6.pdf)   Due: 2026/12/31
 - [Final project](hw/MAE310_Final_Project_2026.pdf) Due: 2027/01/07
 
 ### References
