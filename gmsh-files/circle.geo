@@ -74,3 +74,5 @@ Physical Curve("Dirichlet", 2) = {1, 2};  // upper semicircle
 Physical Curve("Neumann", 3)   = {3, 4};  // lower semicircle
 
 // EOF
+//+
+MeshSize {7, 6, 1, 8, 9} = 0.03;
