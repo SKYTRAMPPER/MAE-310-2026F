@@ -1,7 +1,7 @@
 clear all; clc;
 
 exact   = @(x,y) x+y;
-exact_x = @(x,y) 0;
+exact_x = @(x,y) 1+y;
 exact_y = @(x,y) 0;
 
 mesh = read_gmsh_mesh('../../gmsh-files/square_50.m');
